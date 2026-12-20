@@ -72,7 +72,7 @@ h2{font-size:18px;margin:6px 0 10px}
     <div class="tile gold"><div class="n" id="mlm">—</div><div class="l" id="mlml">обучение DICTATOR AI 0.5</div></div>
     <div class="tile"><div class="n" id="mbpc">—</div><div class="l">BPC языковой модели (у 0.4 было 1,573)</div></div>
   </div>
-  <p class="note" id="mupd" style="margin:-12px 0 22px">Данные Mac обновляются раз в час.</p>
+  <p class="note" id="mupd" style="margin:-12px 0 22px">Данные Mac обновляются каждые 15 минут.</p>
   <div class="bars" id="trend"><p class="note">История по дням появится после второго видео.</p></div>
 </main>
 <script>
@@ -154,11 +154,13 @@ h2{font-size:18px;margin:6px 0 10px}
       if (L.total) {
         const done = L.step >= L.total;
         $("mlm").textContent = done ? "готово" : Math.floor(100 * L.step / L.total) + "%";
-        const h = Math.floor((L.eta_min || 0) / 60), mi = (L.eta_min || 0) % 60;
-        $("mlml").textContent = done ? "обучение DICTATOR AI 0.5 закончено" : (L.running ? `обучение 0.5 · осталось ${h} ч ${mi} мин` : "обучение 0.5 на паузе");
+        const left = L.finish_at ? Math.max(0, Math.round((new Date(L.finish_at) - Date.now()) / 60000)) : (L.eta_min || 0);
+        const h = Math.floor(left / 60), mi = left % 60;
+        const fin = L.finish_at ? new Date(L.finish_at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) : "";
+        $("mlml").textContent = done ? "обучение DICTATOR AI 0.5 закончено" : (L.running ? `обучение 0.5 · осталось ${h} ч ${mi} мин` + (fin ? ` · конец в ${fin}` : "") : "обучение 0.5 на паузе");
       }
       if (L.bpc) $("mbpc").textContent = L.bpc.toFixed(3).replace(".", ",");
-      $("mupd").textContent = "Данные Mac на " + new Date(m.updated).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " · обновляются раз в час";
+      $("mupd").textContent = "Данные Mac на " + new Date(m.updated).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " · обновляются каждые 15 минут";
     } catch (e) {}
     $("refresh").disabled = false; $("refresh").textContent = "Обновить";
   }
