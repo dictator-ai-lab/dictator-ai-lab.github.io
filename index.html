@@ -65,6 +65,14 @@ h2{font-size:18px;margin:6px 0 10px}
     <div class="tile"><div class="n" id="games">—</div><div class="l">партий сыграно</div></div>
     <div class="tile"><div class="n" id="jumps">—</div><div class="l">прыжков через стену за партию</div></div>
   </div>
+  <h2>Mac, на котором учится ИИ</h2>
+  <div class="grid">
+    <div class="tile"><div class="n" id="mtemp">—</div><div class="l">температура чипа</div></div>
+    <div class="tile"><div class="n" id="mtemp2">—</div><div class="l">диск · аккумулятор</div></div>
+    <div class="tile gold"><div class="n" id="mlm">—</div><div class="l" id="mlml">обучение DICTATOR AI 0.5</div></div>
+    <div class="tile"><div class="n" id="mbpc">—</div><div class="l">BPC языковой модели (у 0.4 было 1,573)</div></div>
+  </div>
+  <p class="note" id="mupd" style="margin:-12px 0 22px">Данные Mac обновляются раз в час.</p>
   <div class="bars" id="trend"><p class="note">История по дням появится после второго видео.</p></div>
 </main>
 <script>
@@ -134,6 +142,23 @@ h2{font-size:18px;margin:6px 0 10px}
           row.append(el("span", null, "день " + r.day), tr, el("span", null, r.caught.toFixed(2))); t.append(row);
         }
       }
+    } catch (e) {}
+    try {
+      const m = await (await fetch("mac.json?" + Date.now(), { cache: "no-store" })).json();
+      if (m.chip != null) {
+        $("mtemp").textContent = Math.round(m.chip) + " °C";
+        $("mtemp").style.color = m.chip >= 95 ? "#ff8080" : m.chip >= 80 ? "#e8c547" : "#5fe0a5";
+      }
+      if (m.ssd != null) $("mtemp2").textContent = `${Math.round(m.ssd)}° · ${Math.round(m.battery)}°`;
+      const L = m.lm || {};
+      if (L.total) {
+        const done = L.step >= L.total;
+        $("mlm").textContent = done ? "готово" : Math.floor(100 * L.step / L.total) + "%";
+        const h = Math.floor((L.eta_min || 0) / 60), mi = (L.eta_min || 0) % 60;
+        $("mlml").textContent = done ? "обучение DICTATOR AI 0.5 закончено" : (L.running ? `обучение 0.5 · осталось ${h} ч ${mi} мин` : "обучение 0.5 на паузе");
+      }
+      if (L.bpc) $("mbpc").textContent = L.bpc.toFixed(3).replace(".", ",");
+      $("mupd").textContent = "Данные Mac на " + new Date(m.updated).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " · обновляются раз в час";
     } catch (e) {}
     $("refresh").disabled = false; $("refresh").textContent = "Обновить";
   }
