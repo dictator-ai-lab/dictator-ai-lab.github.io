@@ -1,1 +1,1 @@
-{"updated": "2026-12-20T21:09:54Z", "chip": 76.5, "ssd": 52.0, "battery": 34.6, "lm": {"running": true, "step": 10147, "total": 20000, "bpc": 1.407, "eta_min": 138, "finish_at": "2026-12-20T23:27:54Z"}}
+{"updated": "2026-12-20T21:24:57Z", "chip": 75.9, "ssd": 52.0, "battery": 34.0, "lm": {"running": true, "step": 11301, "total": 20000, "bpc": 1.393, "eta_min": 115, "finish_at": "2026-12-20T23:19:57Z"}}
