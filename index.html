@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DICTATOR AI">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f1218">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>DICTATOR AI</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0f1218;color:#f2f4f8;font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Arial,sans-serif;
+  padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 24px);-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+header img{width:48px;height:48px;border-radius:50%}
+h1{font-size:24px;margin:0;line-height:1.1;letter-spacing:-.3px}
+.sub{color:#8b93a5;font-size:13px}
+#refresh{margin-left:auto;background:#3b82f6;color:#fff;border:0;border-radius:22px;height:44px;padding:0 18px;font:600 15px -apple-system,Arial;cursor:pointer}
+#refresh:disabled{opacity:.6}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.tile{background:#181d27;border-radius:18px;padding:14px 16px}
+.tile .n{font-size:32px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.tile .l{color:#8b93a5;font-size:13px}
+.tile.red .n{color:#ff8080}.tile.blue .n{color:#7fb6ff}.tile.gold .n{color:#e8c547}
+h2{font-size:18px;margin:6px 0 10px}
+.vid{display:flex;gap:12px;background:#181d27;border-radius:18px;padding:10px;margin-bottom:10px;color:inherit;text-decoration:none}
+.vid img{width:128px;height:72px;border-radius:10px;object-fit:cover;background:#232a37;flex:none}
+.vid .t{font-weight:600;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vid .m{color:#8b93a5;font-size:13px;margin-top:4px}
+.vid .s{font-size:13px;margin-top:4px;font-variant-numeric:tabular-nums}
+.bars{background:#181d27;border-radius:18px;padding:14px 16px;margin-bottom:22px}
+.bar{display:grid;grid-template-columns:52px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:13px;margin:6px 0;font-variant-numeric:tabular-nums}
+.bar i{display:block;height:10px;border-radius:5px;background:#ff8080}
+.bar .tr{background:#232a37;border-radius:5px}
+.note{color:#8b93a5;font-size:13px}
+.err{background:#3a1d22;color:#ffb3b3;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+#lock{display:none;text-align:center;margin-top:30vh;color:#8b93a5}
+</style>
+</head>
+<body>
+<div id="lock">Нет доступа.</div>
+<main id="app" hidden>
+  <header>
+    <img src="icon.png" alt="">
+    <div><h1>DICTATOR AI</h1><div class="sub" id="upd">загрузка…</div></div>
+    <button id="refresh">Обновить</button>
+  </header>
+  <div id="err" class="err" hidden></div>
+  <div class="grid">
+    <div class="tile"><div class="n" id="subs">—</div><div class="l">подписчиков</div></div>
+    <div class="tile"><div class="n" id="views">—</div><div class="l">просмотров всего</div></div>
+    <div class="tile"><div class="n" id="vids">—</div><div class="l">видео вышло</div></div>
+    <div class="tile gold"><div class="n" id="days">—</div><div class="l">дней идёт канал</div></div>
+  </div>
+  <h2>Видео</h2>
+  <div id="list"><p class="note">—</p></div>
+  <h2>Как учится ИИ</h2>
+  <div class="grid">
+    <div class="tile red"><div class="n" id="caught">—</div><div class="l">поймано синих из 3</div></div>
+    <div class="tile blue"><div class="n" id="doors">—</div><div class="l">входов закрыто из 2</div></div>
+    <div class="tile"><div class="n" id="games">—</div><div class="l">партий сыграно</div></div>
+    <div class="tile"><div class="n" id="jumps">—</div><div class="l">прыжков через стену за партию</div></div>
+  </div>
+  <div class="bars" id="trend"><p class="note">История по дням появится после второго видео.</p></div>
+</main>
+<script>
+{
+  const CH = "UCcaEb0mD4lk_m3Jb_G2SbQA", API = "https://www.googleapis.com/youtube/v3/";
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => Number(n || 0).toLocaleString("ru-RU");
+  let key = null;
+  try {
+    const m = location.hash.match(/k=([A-Za-z0-9_\-]{30,})/);
+    if (m) localStorage.setItem("dk", m[1]);
+    key = localStorage.getItem("dk");
+  } catch (e) {}
+  if (!key) { $("lock").style.display = "block"; }
+  else { $("app").hidden = false; }
+
+  const get = async (path) => {
+    const r = await fetch(API + path + "&key=" + key, { cache: "no-store" });
+    const j = await r.json();
+    if (j.error) throw new Error(j.error.message);
+    return j;
+  };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const ago = (iso) => Math.floor((Date.now() - new Date(iso)) / 864e5);
+
+  async function load() {
+    if (!key) return;
+    $("refresh").disabled = true; $("refresh").textContent = "…"; $("err").hidden = true;
+    try {
+      const ch = (await get(`channels?part=statistics,contentDetails&id=${CH}`)).items[0];
+      $("subs").textContent = fmt(ch.statistics.subscriberCount);
+      $("views").textContent = fmt(ch.statistics.viewCount);
+      const pl = await get(`playlistItems?part=contentDetails&maxResults=50&playlistId=${ch.contentDetails.relatedPlaylists.uploads}`);
+      const ids = pl.items.map((i) => i.contentDetails.videoId);
+      const vs = ids.length ? (await get(`videos?part=snippet,statistics&id=${ids.join(",")}`)).items : [];
+      vs.sort((a, b) => b.snippet.publishedAt.localeCompare(a.snippet.publishedAt));
+      $("vids").textContent = fmt(vs.length);
+      $("days").textContent = vs.length ? fmt(ago(vs[vs.length - 1].snippet.publishedAt) + 1) : "0";
+      const list = $("list"); list.replaceChildren();
+      if (!vs.length) list.append(el("p", "note", "Открытых видео пока нет. Первое скоро выйдет."));
+      for (const v of vs) {
+        const a = el("a", "vid"); a.href = "https://youtu.be/" + encodeURIComponent(v.id);
+        const img = el("img"); img.alt = ""; img.loading = "lazy"; img.src = (v.snippet.thumbnails.medium || v.snippet.thumbnails.default).url;
+        const box = el("div");
+        const d = ago(v.snippet.publishedAt);
+        box.append(el("div", "t", v.snippet.title),
+          el("div", "m", d === 0 ? "сегодня" : d === 1 ? "вчера" : `${d} дн. назад`),
+          el("div", "s", `👁 ${fmt(v.statistics.viewCount)}   ♥ ${fmt(v.statistics.likeCount)}   💬 ${fmt(v.statistics.commentCount)}`));
+        a.append(img, box); list.append(a);
+      }
+      $("upd").textContent = "обновлено " + new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    } catch (e) {
+      $("err").textContent = "YouTube не ответил: " + e.message; $("err").hidden = false;
+    }
+    try {
+      const p = await (await fetch("progress.json?" + Date.now(), { cache: "no-store" })).json();
+      const last = p[p.length - 1];
+      if (last) {
+        $("caught").textContent = last.caught.toFixed(2); $("doors").textContent = last.doors.toFixed(2);
+        $("games").textContent = fmt(last.episodes); $("jumps").textContent = last.jumps.toFixed(2);
+      }
+      if (p.length > 1) {
+        const t = $("trend"); t.replaceChildren(el("div", "note", "Поймано синих (из 3) по дням"));
+        for (const r of p) {
+          const row = el("div", "bar"); const tr = el("div", "tr"); const i = el("i");
+          i.style.width = Math.min(100, r.caught / 3 * 100) + "%"; tr.append(i);
+          row.append(el("span", null, "день " + r.day), tr, el("span", null, r.caught.toFixed(2))); t.append(row);
+        }
+      }
+    } catch (e) {}
+    $("refresh").disabled = false; $("refresh").textContent = "Обновить";
+  }
+  $("refresh").addEventListener("click", load);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+  load();
+}
+</script>
+</body>
+</html>
