@@ -70,7 +70,7 @@ h2{font-size:18px;margin:6px 0 10px}
     <div class="tile"><div class="n" id="mtemp">—</div><div class="l">температура чипа</div></div>
     <div class="tile"><div class="n" id="mtemp2">—</div><div class="l">диск · аккумулятор</div></div>
     <div class="tile gold"><div class="n" id="mlm">—</div><div class="l" id="mlml">обучение DICTATOR AI 0.5</div></div>
-    <div class="tile"><div class="n" id="mbpc">—</div><div class="l">BPC языковой модели (у 0.4 было 1,573)</div></div>
+    <div class="tile"><div class="n" id="mbpc">—</div><div class="l" id="mbpcl">BPC языковой модели (у 0.4 было 1,573)</div></div>
   </div>
   <p class="note" id="mupd" style="margin:-12px 0 22px">Данные Mac обновляются каждые 15 минут.</p>
   <div class="bars" id="trend"><p class="note">История по дням появится после второго видео.</p></div>
@@ -158,9 +158,12 @@ h2{font-size:18px;margin:6px 0 10px}
         const h = Math.floor(left / 60), mi = left % 60;
         const fin = L.finish_at ? new Date(L.finish_at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) : "";
         const nm = (L.name || "DICTATOR AI 0.5").replace("DICTATOR AI ", "");
-        $("mlml").textContent = done ? `обучение ${nm} закончено` : (L.running ? `обучение ${nm} · осталось ${h} ч ${mi} мин` + (fin ? ` · конец в ${fin}` : "") : `обучение ${nm} на паузе`);
+        const C = m.chat || {};
+        if (done && C.ready) { $("mlm").textContent = "готова ✓"; }
+        $("mlml").textContent = done && C.ready ? `${L.name.split(" · ")[0]} готова: знания + чат (ошибка ответов ${String(C.loss).replace(".", ",")})` : done && C.running ? `основа ${nm} готова · учится чату` : done ? `обучение ${nm} закончено` : (L.running ? `обучение ${nm} · осталось ${h} ч ${mi} мин` + (fin ? ` · конец в ${fin}` : "") : `обучение ${nm} на паузе`);
       }
       if (L.bpc) $("mbpc").textContent = L.bpc.toFixed(3).replace(".", ",");
+      if ((L.name || "").includes("0.6")) $("mbpcl").textContent = "BPC на интернет-текстах (у 0.5 было 1,810)";
       $("mupd").textContent = "Данные Mac на " + new Date(m.updated).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " · обновляются каждые 15 минут";
     } catch (e) {}
     $("refresh").disabled = false; $("refresh").textContent = "Обновить";
