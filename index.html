@@ -157,7 +157,8 @@ h2{font-size:18px;margin:6px 0 10px}
         const left = L.finish_at ? Math.max(0, Math.round((new Date(L.finish_at) - Date.now()) / 60000)) : (L.eta_min || 0);
         const h = Math.floor(left / 60), mi = left % 60;
         const fin = L.finish_at ? new Date(L.finish_at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) : "";
-        $("mlml").textContent = done ? "обучение DICTATOR AI 0.5 закончено" : (L.running ? `обучение 0.5 · осталось ${h} ч ${mi} мин` + (fin ? ` · конец в ${fin}` : "") : "обучение 0.5 на паузе");
+        const nm = (L.name || "DICTATOR AI 0.5").replace("DICTATOR AI ", "");
+        $("mlml").textContent = done ? `обучение ${nm} закончено` : (L.running ? `обучение ${nm} · осталось ${h} ч ${mi} мин` + (fin ? ` · конец в ${fin}` : "") : `обучение ${nm} на паузе`);
       }
       if (L.bpc) $("mbpc").textContent = L.bpc.toFixed(3).replace(".", ",");
       $("mupd").textContent = "Данные Mac на " + new Date(m.updated).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " · обновляются каждые 15 минут";
