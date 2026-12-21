@@ -1,1 +1,1 @@
-{"updated": "2026-12-21T08:39:43Z", "chip": 61.9, "ssd": 47.0, "battery": 37.0, "lm": {"name": "DICTATOR AI 0.6 · основа (знания)", "running": false, "step": 11000, "total": 12000, "bpc": 1.53, "eta_min": 16, "finish_at": "2026-12-21T08:55:43Z"}}
+{"updated": "2026-12-21T08:54:45Z", "chip": 68.9, "ssd": 50.0, "battery": 37.1, "lm": {"name": "DICTATOR AI 0.6 · основа (знания)", "running": true, "step": 11587, "total": 12000, "bpc": 1.528, "eta_min": 7, "finish_at": "2026-12-21T09:01:45Z"}}
