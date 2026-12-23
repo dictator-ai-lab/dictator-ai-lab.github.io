@@ -159,7 +159,7 @@ h2{display:flex;align-items:center;gap:8px;font:600 13px/1 var(--sans);color:var
       <div class="big" id="big">—</div>
       <div class="meta">
         <span id="m-left"><svg class="i"><use href="#i-clock"/></svg><b id="lm-left">—</b></span>
-        <span><svg class="i"><use href="#i-wave"/></svg>BPC <b id="lm-bpc">—</b></span>
+        <span><svg class="i"><use href="#i-wave"/></svg><span id="bpc-l">BPC</span> <b id="lm-bpc">—</b></span>
         <span id="m-speed" hidden><svg class="i"><use href="#i-bolt"/></svg><b id="lm-speed">—</b> ток/с</span>
       </div>
       <div class="track"><i id="lm-track"></i></div>
@@ -308,25 +308,35 @@ h2{display:flex;align-items:center;gap:8px;font:600 13px/1 var(--sans);color:var
   function model(m) {
     if (m) mac = m;
     const L = (mac && mac.lm) || {}, C = (mac && mac.chat) || {};
-    const isV7 = (L.name || "").includes("0.7");
-    if (isV7 && !net.chosen && net.ver !== "v7") { netSet("v7"); return; }
-    if (net.ver === "q1") {                        // Qwen: скачана, дообучение впереди
+    const isV7 = (L.name || "").includes("0.7"), isQ = L.kind === "q1";
+    $("bpc-l").textContent = net.ver === "q1" ? "ошибка" : "BPC";
+    if (!net.chosen) {
+      if (isQ && net.ver !== "q1") { netSet("q1"); return; }
+      if (isV7 && net.ver !== "v7") { netSet("v7"); return; }
+    }
+    if (net.ver === "q1" && !isQ) {                // Q1 ещё не учится
       setState("скачана", false); $("big").innerHTML = "Q1"; $("lm-left").textContent = "на основе Qwen2.5";
       $("lm-bpc").textContent = "—"; $("m-speed").hidden = true; $("lm-track").style.width = "0"; return;
+    }
+    if (net.ver === "v6" && isQ) {                 // 0.6 закончена: итог
+      net.live = false; setState("готова", false); $("big").innerHTML = "100<small>%</small>";
+      $("lm-left").textContent = "знания + чат"; $("lm-bpc").textContent = fmt(1.526, 3);
+      $("m-speed").hidden = true; $("lm-track").style.width = "100%"; return;
     }
     if (net.ver === "v7" && !isV7) {               // 0.7 ещё не учится
       setState("готовится", false); $("big").innerHTML = "0.7"; $("lm-left").textContent = "после запуска на Kaggle";
       $("lm-bpc").textContent = "—"; $("m-speed").hidden = true; $("lm-track").style.width = "0"; return;
     }
     const done = L.total && L.step >= L.total;
-    const ready = done && C.ready;
+    const ready = isQ ? !!L.finished : done && C.ready;
     net.live = !!L.running;
     setState(L.running ? "учится" : ready ? "готова" : done ? "основа готова" : "пауза", !!L.running);
+    net.live = !!L.running;
     if (ready) $("big").innerHTML = "100<small>%</small>";
     else if (L.total) count("big", Math.floor(100 * L.step / L.total), 0, "<small>%</small>");
     const left = L.finish_at ? Math.max(0, Math.round((new Date(L.finish_at) - Date.now()) / 60000)) : (L.eta_min || 0);
-    $("lm-left").textContent = ready ? "знания + чат" : L.running ? `${Math.floor(left / 60)} ч ${left % 60} мин` : "стоит";
-    $("lm-bpc").textContent = L.bpc ? fmt(L.bpc, 3) : "—";
+    $("lm-left").textContent = ready ? (isQ ? "готова к тестам" : "знания + чат") : L.running ? (L.eta_min == null ? "считаю время…" : `${Math.floor(left / 60)} ч ${left % 60} мин`) : "стоит";
+    $("lm-bpc").textContent = isQ ? (L.loss ? fmt(L.loss, 3) : "—") : (L.bpc ? fmt(L.bpc, 3) : "—");
     $("m-speed").hidden = !(L.running && L.tok_s); if (L.tok_s) $("lm-speed").textContent = fmt(L.tok_s);
     $("lm-track").style.width = (L.total ? Math.min(100, 100 * L.step / L.total) : 0) + "%";
   }
