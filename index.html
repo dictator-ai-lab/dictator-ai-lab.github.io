@@ -4,112 +4,209 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="DICTATOR AI">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0f1218">
+<meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <title>DICTATOR AI</title>
 <style>
+:root{
+  --bg:#000;--s1:#0b0b0b;--s2:#141414;--hair:rgba(255,255,255,.09);--hair2:rgba(255,255,255,.16);
+  --ink:#fff;--ink2:rgba(255,255,255,.62);--ink3:rgba(255,255,255,.38);
+  --ease:cubic-bezier(.16,1,.3,1);--r:16px;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --disp:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
+}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#0f1218;color:#f2f4f8;font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Arial,sans-serif;
-  padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 24px);-webkit-tap-highlight-color:transparent}
-header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-header img{width:48px;height:48px;border-radius:50%}
-h1{font-size:24px;margin:0;line-height:1.1;letter-spacing:-.3px}
-.sub{color:#8b93a5;font-size:13px}
-#refresh{margin-left:auto;background:#3b82f6;color:#fff;border:0;border-radius:22px;height:44px;padding:0 18px;font:600 15px -apple-system,Arial;cursor:pointer}
-#refresh:disabled{opacity:.6}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:22px}
-.tile{background:#181d27;border-radius:18px;padding:14px 16px}
-.tile .n{font-size:32px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
-.tile .l{color:#8b93a5;font-size:13px}
-.tile.red .n{color:#ff8080}.tile.blue .n{color:#7fb6ff}.tile.gold .n{color:#e8c547}
-h2{font-size:18px;margin:6px 0 10px}
-.vid{display:flex;gap:12px;background:#181d27;border-radius:18px;padding:10px;margin-bottom:10px;color:inherit;text-decoration:none}
-.vid img{width:128px;height:72px;border-radius:10px;object-fit:cover;background:#232a37;flex:none}
-.vid .t{font-weight:600;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.vid .m{color:#8b93a5;font-size:13px;margin-top:4px}
-.vid .s{font-size:13px;margin-top:4px;font-variant-numeric:tabular-nums}
-.bars{background:#181d27;border-radius:18px;padding:14px 16px;margin-bottom:22px}
-.bar{display:grid;grid-template-columns:52px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:13px;margin:6px 0;font-variant-numeric:tabular-nums}
-.bar i{display:block;height:10px;border-radius:5px;background:#ff8080}
-.bar .tr{background:#232a37;border-radius:5px}
-.note{color:#8b93a5;font-size:13px}
-.err{background:#3a1d22;color:#ffb3b3;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px}
-.net{background:radial-gradient(90% 120% at 50% 0%,#18213a 0%,#121726 55%,#0f1218 100%);border-radius:18px;margin-bottom:22px;overflow:hidden}
-.net-head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;padding:14px 16px 0}
-.net-head b{display:block;font-size:17px}
-.seg{margin-left:auto;display:flex;background:rgba(255,255,255,.05);border-radius:12px;padding:3px}
-.seg button{height:34px;border:0;background:transparent;color:#8b93a5;border-radius:9px;padding:0 12px;font:600 13px -apple-system,Arial;cursor:pointer}
-.seg button.on{background:#2a3555;color:#f2f4f8}
-#net-cv{display:block;width:100%;height:250px}
-@media(min-width:700px){#net-cv{height:340px}}
-.net-legend{display:flex;justify-content:space-between;gap:8px;padding:0 16px;color:#8b93a5;font-size:11.5px;margin-top:-4px}
-.net-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;padding:12px 16px 16px}
-.net-stats div{background:rgba(255,255,255,.04);border-radius:12px;padding:9px 11px}
-.net-stats b{display:block;font-size:19px;font-variant-numeric:tabular-nums;color:#b4c6ff}
-.net-stats span{color:#8b93a5;font-size:12px}
-#lock{display:none;text-align:center;margin-top:30vh;color:#8b93a5}
+html{background:var(--bg);color-scheme:dark}
+body{margin:0;color:var(--ink);font:15px/1.4 var(--sans);-webkit-font-smoothing:antialiased;
+  padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 28px);-webkit-tap-highlight-color:transparent}
+::selection{background:#fff;color:#000}
+.wrap{max-width:760px;margin:0 auto}
+.num{font-family:var(--disp);font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* шапка */
+.top{display:flex;align-items:center;gap:10px;height:44px;margin-bottom:12px}
+.top img{width:28px;height:28px;border-radius:50%}
+.top b{font:600 17px/1 var(--disp);letter-spacing:-.02em}
+.top .upd{color:var(--ink3);font-size:12.5px;margin-left:auto;font-variant-numeric:tabular-nums}
+.icbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--hair2);background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer;
+  transition:transform .25s var(--ease),background .25s var(--ease)}
+.icbtn:active{transform:scale(.92);background:rgba(255,255,255,.08)}
+.icbtn.spin svg{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* главный блок: модель */
+.hero{position:relative;border-radius:24px;overflow:hidden;background:#000;border:1px solid var(--hair);isolation:isolate}
+#net-cv{display:block;width:100%;height:clamp(250px,48vh,420px)}
+.hero-top{position:absolute;inset:14px 14px auto 14px;display:flex;align-items:center;gap:8px;z-index:2}
+.state{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:14px;font:600 12.5px/1 var(--sans);
+  border:1px solid var(--hair2);color:#fff;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.state.on{background:#fff;color:#000;border-color:#fff}
+.state i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.state.on i{animation:blink 1.6s var(--ease) infinite}
+@keyframes blink{50%{opacity:.25}}
+.seg{margin-left:auto;display:flex;padding:3px;border-radius:14px;border:1px solid var(--hair2);background:rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);position:relative}
+.seg button{position:relative;z-index:1;height:26px;min-width:46px;border:0;background:transparent;color:var(--ink2);font:600 12.5px var(--sans);border-radius:11px;cursor:pointer;transition:color .3s var(--ease)}
+.seg button.on{color:#000}
+.seg .knob{position:absolute;top:3px;bottom:3px;left:3px;width:46px;border-radius:11px;background:#fff;transition:transform .45s var(--ease)}
+.hero-low{position:relative;z-index:2;padding:0 18px 18px;margin-top:-92px;pointer-events:none;
+  background:linear-gradient(to top,#000 45%,rgba(0,0,0,0))}
+.big{font:600 clamp(64px,19vw,112px)/.9 var(--disp);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.big small{font-size:.38em;letter-spacing:-.02em;color:var(--ink2);margin-left:4px}
+.meta{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;color:var(--ink2);font-size:13.5px;font-variant-numeric:tabular-nums}
+.meta span{display:inline-flex;align-items:center;gap:6px}
+.meta b{color:#fff;font-weight:600}
+.track{height:3px;background:rgba(255,255,255,.12);border-radius:2px;margin-top:14px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:#fff;border-radius:2px;transition:width 1.1s var(--ease)}
+.spec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--hair)}
+.spec div{padding:12px 10px 13px 16px;border-left:1px solid var(--hair)}
+.spec div:first-child{border-left:0}
+.spec b{display:block;font:600 19px/1.1 var(--disp);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.spec span{color:var(--ink3);font-size:11.5px}
+
+/* разделы */
+h2{display:flex;align-items:center;gap:8px;font:600 13px/1 var(--sans);color:var(--ink2);margin:28px 2px 10px}
+.row{display:grid;gap:8px}
+.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.r4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:520px){.r4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cell{background:var(--s1);border:1px solid var(--hair);border-radius:var(--r);padding:12px 13px 13px;position:relative;overflow:hidden}
+.cell .k{display:flex;align-items:center;gap:6px;color:var(--ink3);font-size:12px;margin-bottom:8px}
+.cell .v{font:600 26px/1 var(--disp);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.cell .v small{font-size:14px;color:var(--ink2);margin-left:2px;letter-spacing:0}
+.cell.hot{background:#fff;color:#000;border-color:#fff}
+.cell.hot .k{color:rgba(0,0,0,.6)}
+/* шкала температуры */
+.gauge{height:2px;background:rgba(255,255,255,.1);border-radius:1px;margin-top:10px;overflow:hidden}
+.gauge i{display:block;height:100%;width:0;background:#fff;transition:width 1s var(--ease)}
+.cell.hot .gauge{background:rgba(0,0,0,.15)}.cell.hot .gauge i{background:#000}
+
+/* видео — лента */
+.reel{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(232px,72%);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;
+  margin:0 -16px;padding:0 16px 4px;scrollbar-width:none;overscroll-behavior-x:contain}
+.reel::-webkit-scrollbar{display:none}
+@media(min-width:700px){.reel{grid-auto-columns:minmax(0,calc((100% - 20px)/3))}}
+.vid{scroll-snap-align:start;color:inherit;text-decoration:none;display:block;transition:transform .3s var(--ease)}
+.vid:active{transform:scale(.97)}
+.vid .th{aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--s2);border:1px solid var(--hair)}
+.vid img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1) contrast(1.05);transition:filter .4s var(--ease)}
+.vid:hover img{filter:none}
+.vid .t{font-weight:600;font-size:14px;line-height:1.25;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vid .m{display:flex;gap:12px;color:var(--ink3);font-size:12.5px;margin-top:5px;font-variant-numeric:tabular-nums}
+.vid .m span{display:inline-flex;align-items:center;gap:4px}
+.vid .m svg.i{width:14px;height:14px}
+.empty{color:var(--ink3);font-size:13.5px;padding:14px 2px}
+
+/* прятки по дням */
+.chart{background:var(--s1);border:1px solid var(--hair);border-radius:var(--r);padding:14px 14px 10px;margin-top:8px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:96px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bars i{display:block;width:100%;max-width:38px;background:#fff;border-radius:5px 5px 2px 2px;height:0;transition:height .9s var(--ease)}
+.bars span{color:var(--ink3);font-size:11px;font-variant-numeric:tabular-nums}
+.bars em{font-style:normal;font-size:11.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.foot{color:var(--ink3);font-size:12px;text-align:center;margin-top:26px;font-variant-numeric:tabular-nums}
+.err{border:1px solid var(--hair2);border-radius:14px;padding:11px 13px;margin-bottom:12px;font-size:13.5px;color:var(--ink2)}
+
+/* появление: один раз при загрузке */
+.rise{opacity:0;transform:translateY(14px);animation:rise .9s var(--ease) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+[hidden]{display:none!important}
+#lock{display:none;text-align:center;margin-top:30vh;color:var(--ink3)}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-disk" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h.01M11 15h6"/></symbol>
+  <symbol id="i-bat" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M10 9l5 3-5 3z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-door" viewBox="0 0 24 24"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18"/><path d="M15 12h.01"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-jump" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M6 16c2-8 10-8 12 0"/><path d="M15 9l3 7-7-2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h3l3-7 4 14 3-7h5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+</svg>
 <div id="lock">Нет доступа.</div>
-<main id="app" hidden>
-  <header>
+<main class="wrap" id="app" hidden>
+  <div class="top">
     <img src="icon.png" alt="">
-    <div><h1>DICTATOR AI</h1><div class="sub" id="upd">загрузка…</div></div>
-    <button id="refresh">Обновить</button>
-  </header>
+    <b>DICTATOR AI</b>
+    <span class="upd" id="upd"></span>
+    <button class="icbtn" id="refresh" aria-label="Обновить"><svg class="i"><use href="#i-refresh"/></svg></button>
+  </div>
   <div id="err" class="err" hidden></div>
-  <div class="grid">
-    <div class="tile"><div class="n" id="subs">—</div><div class="l">подписчиков</div></div>
-    <div class="tile"><div class="n" id="views">—</div><div class="l">просмотров всего</div></div>
-    <div class="tile"><div class="n" id="vids">—</div><div class="l">видео вышло</div></div>
-    <div class="tile gold"><div class="n" id="days">—</div><div class="l">дней идёт канал</div></div>
-  </div>
-  <h2>Видео</h2>
-  <div id="list"><p class="note">—</p></div>
-  <h2>Как учится ИИ</h2>
-  <div class="grid">
-    <div class="tile red"><div class="n" id="caught">—</div><div class="l">поймано синих из 3</div></div>
-    <div class="tile blue"><div class="n" id="doors">—</div><div class="l">входов закрыто из 2</div></div>
-    <div class="tile"><div class="n" id="games">—</div><div class="l">партий сыграно</div></div>
-    <div class="tile"><div class="n" id="jumps">—</div><div class="l">прыжков через стену за партию</div></div>
-  </div>
-  <h2>Mac, на котором учится ИИ</h2>
-  <div class="grid">
-    <div class="tile"><div class="n" id="mtemp">—</div><div class="l">температура чипа</div></div>
-    <div class="tile"><div class="n" id="mtemp2">—</div><div class="l">диск · аккумулятор</div></div>
-    <div class="tile gold"><div class="n" id="mlm">—</div><div class="l" id="mlml">обучение DICTATOR AI 0.5</div></div>
-    <div class="tile"><div class="n" id="mbpc">—</div><div class="l" id="mbpcl">BPC языковой модели (у 0.4 было 1,573)</div></div>
-  </div>
-  <p class="note" id="mupd" style="margin:-12px 0 22px">Данные Mac обновляются каждые 15 минут.</p>
-  <h2>Мозг ИИ</h2>
-  <div class="net">
-    <div class="net-head">
-      <div><b id="net-title">DICTATOR AI 0.6</b><div class="sub" id="net-sub">—</div></div>
-      <div class="seg" role="group" aria-label="Версия модели"><button id="net-v6" class="on">0.6</button><button id="net-v7">0.7</button></div>
+
+  <section class="hero rise" aria-label="Модель">
+    <canvas id="net-cv" role="img" aria-label="Схема нейросети: колонки — слои, линии — связи"></canvas>
+    <div class="hero-top">
+      <span class="state" id="lm-state"><i></i><span id="lm-state-t">—</span></span>
+      <div class="seg" role="group" aria-label="Версия"><span class="knob" id="knob"></span><button id="net-v6" class="on">0.6</button><button id="net-v7">0.7</button></div>
     </div>
-    <canvas id="net-cv" role="img" aria-label="Схема нейросети: колонки — слои, линии — связи между ними"></canvas>
-    <div class="net-legend"><span>← слова на входе</span><span id="net-mid">слои</span><span>следующее слово →</span></div>
-    <div class="net-stats">
+    <div class="hero-low">
+      <div class="big" id="big">—</div>
+      <div class="meta">
+        <span id="m-left"><svg class="i"><use href="#i-clock"/></svg><b id="lm-left">—</b></span>
+        <span><svg class="i"><use href="#i-wave"/></svg>BPC <b id="lm-bpc">—</b></span>
+        <span id="m-speed" hidden><svg class="i"><use href="#i-bolt"/></svg><b id="lm-speed">—</b> ток/с</span>
+      </div>
+      <div class="track"><i id="lm-track"></i></div>
+    </div>
+    <div class="spec">
       <div><b id="ns-params">—</b><span>параметров</span></div>
       <div><b id="ns-layers">—</b><span>слоёв</span></div>
-      <div><b id="ns-width">—</b><span>чисел в слое</span></div>
-      <div><b id="ns-ctx">—</b><span>токенов видит сразу</span></div>
-      <div><b id="ns-speed">—</b><span id="ns-speed-l">токенов/с учит</span></div>
-      <div><b id="ns-flops">—</b><span id="ns-flops-l">TFLOPS</span></div>
+      <div><b id="ns-width">—</b><span>ширина</span></div>
+      <div><b id="ns-ctx">—</b><span>контекст</span></div>
     </div>
+  </section>
+
+  <h2 class="rise" style="animation-delay:.06s">Mac</h2>
+  <div class="row r3 rise" style="animation-delay:.08s">
+    <div class="cell" id="c-chip"><div class="k"><svg class="i"><use href="#i-chip"/></svg>чип</div><div class="v num" id="mtemp">—</div><div class="gauge"><i id="g-chip"></i></div></div>
+    <div class="cell" id="c-ssd"><div class="k"><svg class="i"><use href="#i-disk"/></svg>диск</div><div class="v num" id="mssd">—</div><div class="gauge"><i id="g-ssd"></i></div></div>
+    <div class="cell" id="c-bat"><div class="k"><svg class="i"><use href="#i-bat"/></svg>батарея</div><div class="v num" id="mbat">—</div><div class="gauge"><i id="g-bat"></i></div></div>
   </div>
-  <div class="bars" id="trend"><p class="note">История по дням появится после второго видео.</p></div>
+
+  <h2 class="rise" style="animation-delay:.12s">Канал</h2>
+  <div class="row r4 rise" style="animation-delay:.14s">
+    <div class="cell"><div class="k"><svg class="i"><use href="#i-user"/></svg>подписчики</div><div class="v num" id="subs">—</div></div>
+    <div class="cell"><div class="k"><svg class="i"><use href="#i-eye"/></svg>просмотры</div><div class="v num" id="views">—</div></div>
+    <div class="cell"><div class="k"><svg class="i"><use href="#i-play"/></svg>видео</div><div class="v num" id="vids">—</div></div>
+    <div class="cell"><div class="k"><svg class="i"><use href="#i-cal"/></svg>дней</div><div class="v num" id="days">—</div></div>
+  </div>
+  <div class="reel rise" id="list" style="animation-delay:.18s;margin-top:10px"><div class="empty">—</div></div>
+
+  <h2 class="rise" style="animation-delay:.22s">Прятки</h2>
+  <div class="row r4 rise" style="animation-delay:.24s">
+    <div class="cell"><div class="k"><svg class="i"><use href="#i-target"/></svg>поймано из 3</div><div class="v num" id="caught">—</div></div>
+    <div class="cell"><div class="k"><svg class="i"><use href="#i-door"/></svg>входов из 2</div><div class="v num" id="doors">—</div></div>
+    <div class="cell"><div class="k"><svg class="i"><use href="#i-grid"/></svg>партий</div><div class="v num" id="games">—</div></div>
+    <div class="cell"><div class="k"><svg class="i"><use href="#i-jump"/></svg>прыжков</div><div class="v num" id="jumps">—</div></div>
+  </div>
+  <div class="chart rise" style="animation-delay:.28s" id="trend-box" hidden>
+    <div class="bars" id="trend" role="img" aria-label="Поймано синих по дням"></div>
+  </div>
+
+  <div class="foot" id="mupd"></div>
 </main>
 <script>
 {
   const CH = "UCcaEb0mD4lk_m3Jb_G2SbQA", API = "https://www.googleapis.com/youtube/v3/";
   const $ = (id) => document.getElementById(id);
-  const fmt = (n) => Number(n || 0).toLocaleString("ru-RU");
+  const fmt = (n, d = 0) => Number(n ?? 0).toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let key = null;
   try {
     const m = location.hash.match(/k=([A-Za-z0-9_\-]{30,})/);
@@ -119,6 +216,21 @@ h2{font-size:18px;margin:6px 0 10px}
   if (!key) { $("lock").style.display = "block"; }
   else { $("app").hidden = false; }
 
+  // плавный счёт чисел (ease-out), 120 Гц там, где экран это умеет
+  const shown = new Map();
+  function count(id, to, d = 0, suffix = "") {
+    const node = $(id); if (to == null || isNaN(to)) { node.textContent = "—"; return; }
+    const from = shown.has(id) ? shown.get(id) : 0; shown.set(id, to);
+    if (reduce || from === to) { node.innerHTML = fmt(to, d) + suffix; return; }
+    const t0 = performance.now(), dur = 900;
+    const stepf = (now) => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(2, -10 * k);
+      node.innerHTML = fmt(from + (to - from) * (k >= 1 ? 1 : e), d) + suffix;
+      if (k < 1) requestAnimationFrame(stepf);
+    };
+    requestAnimationFrame(stepf);
+  }
+
   const get = async (path) => {
     const r = await fetch(API + path + "&key=" + key, { cache: "no-store" });
     const j = await r.json();
@@ -126,179 +238,183 @@ h2{font-size:18px;margin:6px 0 10px}
     return j;
   };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const icon = (name) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("class", "i");
+    const u = document.createElementNS("http://www.w3.org/2000/svg", "use"); u.setAttribute("href", "#i-" + name); s.append(u); return s; };
   const ago = (iso) => Math.floor((Date.now() - new Date(iso)) / 864e5);
 
   async function load() {
     if (!key) return;
-    $("refresh").disabled = true; $("refresh").textContent = "…"; $("err").hidden = true;
+    $("refresh").disabled = true; $("refresh").classList.add("spin"); $("err").hidden = true;
     try {
       const ch = (await get(`channels?part=statistics,contentDetails&id=${CH}`)).items[0];
-      $("subs").textContent = fmt(ch.statistics.subscriberCount);
-      $("views").textContent = fmt(ch.statistics.viewCount);
+      count("subs", +ch.statistics.subscriberCount);
+      count("views", +ch.statistics.viewCount);
       const pl = await get(`playlistItems?part=contentDetails&maxResults=50&playlistId=${ch.contentDetails.relatedPlaylists.uploads}`);
       const ids = pl.items.map((i) => i.contentDetails.videoId);
       const vs = ids.length ? (await get(`videos?part=snippet,statistics&id=${ids.join(",")}`)).items : [];
       vs.sort((a, b) => b.snippet.publishedAt.localeCompare(a.snippet.publishedAt));
-      $("vids").textContent = fmt(vs.length);
-      $("days").textContent = vs.length ? fmt(ago(vs[vs.length - 1].snippet.publishedAt) + 1) : "0";
+      count("vids", vs.length);
+      count("days", vs.length ? ago(vs[vs.length - 1].snippet.publishedAt) + 1 : 0);
       const list = $("list"); list.replaceChildren();
-      if (!vs.length) list.append(el("p", "note", "Открытых видео пока нет. Первое скоро выйдет."));
+      if (!vs.length) list.append(el("div", "empty", "Первое видео скоро выйдет."));
       for (const v of vs) {
         const a = el("a", "vid"); a.href = "https://youtu.be/" + encodeURIComponent(v.id);
-        const img = el("img"); img.alt = ""; img.loading = "lazy"; img.src = (v.snippet.thumbnails.medium || v.snippet.thumbnails.default).url;
-        const box = el("div");
+        const th = el("div", "th"); const img = el("img"); img.alt = ""; img.loading = "lazy";
+        img.src = (v.snippet.thumbnails.medium || v.snippet.thumbnails.default).url; th.append(img);
         const d = ago(v.snippet.publishedAt);
-        box.append(el("div", "t", v.snippet.title),
-          el("div", "m", d === 0 ? "сегодня" : d === 1 ? "вчера" : `${d} дн. назад`),
-          el("div", "s", `👁 ${fmt(v.statistics.viewCount)}   ♥ ${fmt(v.statistics.likeCount)}   💬 ${fmt(v.statistics.commentCount)}`));
-        a.append(img, box); list.append(a);
+        const m = el("div", "m");
+        const s1 = el("span"); s1.append(icon("eye"), fmt(v.statistics.viewCount));
+        const s2 = el("span"); s2.append(icon("heart"), fmt(v.statistics.likeCount));
+        m.append(s1, s2, el("span", null, d === 0 ? "сегодня" : d === 1 ? "вчера" : `${d} дн.`));
+        a.append(th, el("div", "t", v.snippet.title), m); list.append(a);
       }
-      $("upd").textContent = "обновлено " + new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+      $("upd").textContent = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
     } catch (e) {
       $("err").textContent = "YouTube не ответил: " + e.message; $("err").hidden = false;
     }
     try {
       const p = await (await fetch("progress.json?" + Date.now(), { cache: "no-store" })).json();
       const last = p[p.length - 1];
-      if (last) {
-        $("caught").textContent = last.caught.toFixed(2); $("doors").textContent = last.doors.toFixed(2);
-        $("games").textContent = fmt(last.episodes); $("jumps").textContent = last.jumps.toFixed(2);
-      }
+      if (last) { count("caught", last.caught, 2); count("doors", last.doors, 2); count("games", last.episodes); count("jumps", last.jumps, 2); }
       if (p.length > 1) {
-        const t = $("trend"); t.replaceChildren(el("div", "note", "Поймано синих (из 3) по дням"));
-        for (const r of p) {
-          const row = el("div", "bar"); const tr = el("div", "tr"); const i = el("i");
-          i.style.width = Math.min(100, r.caught / 3 * 100) + "%"; tr.append(i);
-          row.append(el("span", null, "день " + r.day), tr, el("span", null, r.caught.toFixed(2))); t.append(row);
+        const t = $("trend"); t.replaceChildren(); $("trend-box").hidden = false;
+        const rows = p.slice(-14);
+        for (const r of rows) {
+          const col = el("div"); const bar = el("i");
+          col.append(el("em", null, fmt(r.caught, 1)), bar, el("span", null, "д" + r.day)); t.append(col);
+          requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.height = Math.max(4, Math.min(100, r.caught / 3 * 100)) * .72 + "%"; }));
         }
       }
     } catch (e) {}
     try {
       const m = await (await fetch("mac.json?" + Date.now(), { cache: "no-store" })).json();
-      if (m.chip != null) {
-        $("mtemp").textContent = Math.round(m.chip) + " °C";
-        $("mtemp").style.color = m.chip >= 95 ? "#ff8080" : m.chip >= 80 ? "#e8c547" : "#5fe0a5";
-      }
-      if (m.ssd != null) $("mtemp2").textContent = `${Math.round(m.ssd)}° · ${Math.round(m.battery)}°`;
-      const L = m.lm || {};
-      net.live = !!L.running && (L.name || "").includes("0.6"); net.speed = L.tok_s || null;
-      if (!net.chosen && (L.name || "").includes("0.7")) netSet("v7"); else netStats();
-      if (L.total) {
-        const done = L.step >= L.total;
-        $("mlm").textContent = done ? "готово" : Math.floor(100 * L.step / L.total) + "%";
-        const left = L.finish_at ? Math.max(0, Math.round((new Date(L.finish_at) - Date.now()) / 60000)) : (L.eta_min || 0);
-        const h = Math.floor(left / 60), mi = left % 60;
-        const fin = L.finish_at ? new Date(L.finish_at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) : "";
-        const nm = (L.name || "DICTATOR AI 0.5").replace("DICTATOR AI ", "");
-        const C = m.chat || {};
-        if (done && C.ready) { $("mlm").textContent = "готова ✓"; }
-        $("mlml").textContent = done && C.ready ? `${L.name.split(" · ")[0]} готова: знания + чат (ошибка ответов ${String(C.loss).replace(".", ",")})` : done && C.running ? `основа ${nm} готова · учится чату` : done ? `обучение ${nm} закончено` : (L.running ? `обучение ${nm} · осталось ${h} ч ${mi} мин` + (fin ? ` · конец в ${fin}` : "") : `обучение ${nm} на паузе`);
-      }
-      if (L.bpc) $("mbpc").textContent = L.bpc.toFixed(3).replace(".", ",");
-      if ((L.name || "").includes("0.6")) $("mbpcl").textContent = "BPC на интернет-текстах (у 0.5 было 1,810)";
-      $("mupd").textContent = "Данные Mac на " + new Date(m.updated).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " · обновляются каждые 15 минут";
+      const temp = (id, cell, gauge, v, hot) => {
+        if (v == null) return;
+        count(id, v, 0, "°");
+        $(gauge).style.width = Math.min(100, v) + "%";
+        $(cell).classList.toggle("hot", v >= hot);
+      };
+      temp("mtemp", "c-chip", "g-chip", m.chip, 90);
+      temp("mssd", "c-ssd", "g-ssd", m.ssd, 70);
+      temp("mbat", "c-bat", "g-bat", m.battery, 45);
+      model(m);
+      $("mupd").textContent = "Mac · " + new Date(m.updated).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " · раз в 15 мин";
     } catch (e) {}
-    $("refresh").disabled = false; $("refresh").textContent = "Обновить";
+    $("refresh").disabled = false; $("refresh").classList.remove("spin");
   }
-  $("refresh").addEventListener("click", load);
 
-  // ---------- живая схема нейросети ----------
-  const f1 = (n, d = 0) => Number(n ?? 0).toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d });
-  const NETS = {
-    v6: { title: "DICTATOR AI 0.6", params: 16.9, layers: 6, width: 384, ctx: 512, where: "учится на MacBook" },
-    v7: { title: "DICTATOR AI 0.7", params: 97.5, layers: 12, width: 768, ctx: 1024, where: "готовится: 2 видеокарты NVIDIA T4" },
-  };
-  const net = { ver: "v6", live: false, speed: null, pulses: [], cols: [], chosen: false };
-  const cv = $("net-cv"), cx = cv.getContext("2d");
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function netStats() {
-    const N = NETS[net.ver];
-    $("net-title").textContent = N.title;
-    $("net-sub").textContent = `${f1(N.params, 1)} млн параметров · ${N.where}`;
-    $("net-mid").textContent = `${N.layers} слоёв трансформера`;
-    $("ns-params").textContent = f1(N.params, 1) + " млн";
-    $("ns-layers").textContent = N.layers; $("ns-width").textContent = N.width; $("ns-ctx").textContent = f1(N.ctx);
-    if (net.ver === "v7") { $("ns-flops").textContent = "~130"; $("ns-flops-l").textContent = "TFLOPS у 2 × T4 (предел)";
-                            $("ns-speed").textContent = "—"; $("ns-speed-l").textContent = "скорость — после запуска"; }
-    else { $("ns-flops").textContent = "2,86"; $("ns-flops-l").textContent = "TFLOPS у MacBook (предел)";
-           $("ns-speed").textContent = net.live && net.speed ? f1(net.speed) : "—";
-           $("ns-speed-l").textContent = net.live ? "токенов/с учит сейчас" : "сейчас не учится"; }
+  // ---------- модель ----------
+  let mac = null;
+  function model(m) {
+    if (m) mac = m;
+    const L = (mac && mac.lm) || {}, C = (mac && mac.chat) || {};
+    const isV7 = (L.name || "").includes("0.7");
+    if (isV7 && !net.chosen && net.ver !== "v7") { netSet("v7"); return; }
+    if (net.ver === "v7" && !isV7) {               // 0.7 ещё не учится
+      setState("готовится", false); $("big").innerHTML = "0.7"; $("lm-left").textContent = "после запуска на Kaggle";
+      $("lm-bpc").textContent = "—"; $("m-speed").hidden = true; $("lm-track").style.width = "0"; return;
+    }
+    const done = L.total && L.step >= L.total;
+    const ready = done && C.ready;
+    net.live = !!L.running;
+    setState(L.running ? "учится" : ready ? "готова" : done ? "основа готова" : "пауза", !!L.running);
+    if (ready) $("big").innerHTML = "100<small>%</small>";
+    else if (L.total) count("big", Math.floor(100 * L.step / L.total), 0, "<small>%</small>");
+    const left = L.finish_at ? Math.max(0, Math.round((new Date(L.finish_at) - Date.now()) / 60000)) : (L.eta_min || 0);
+    $("lm-left").textContent = ready ? "знания + чат" : L.running ? `${Math.floor(left / 60)} ч ${left % 60} мин` : "стоит";
+    $("lm-bpc").textContent = L.bpc ? fmt(L.bpc, 3) : "—";
+    $("m-speed").hidden = !(L.running && L.tok_s); if (L.tok_s) $("lm-speed").textContent = fmt(L.tok_s);
+    $("lm-track").style.width = (L.total ? Math.min(100, 100 * L.step / L.total) : 0) + "%";
   }
+  function setState(text, on) { $("lm-state-t").textContent = text; $("lm-state").classList.toggle("on", on); }
+
+  // ---------- живая схема нейросети: белые линии на чёрном ----------
+  const NETS = {
+    v6: { params: "16,9M", layers: 6, width: 384, ctx: "512" },
+    v7: { params: "97,5M", layers: 12, width: 768, ctx: "1 024" },
+  };
+  const net = { ver: "v6", live: false, pulses: [], cols: [], chosen: false, born: 0 };
+  const cv = $("net-cv"), cx = cv.getContext("2d");
   function netLayout() {
-    const N = NETS[net.ver], dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    const N = NETS[net.ver], dpr = Math.min(3, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const nCols = N.layers + 2, perCol = Math.max(5, Math.min(Math.round(N.width / 32), Math.floor((H - 40) / 15)));
-    const padX = W < 500 ? 16 : 40, padY = 22;
+    const nCols = N.layers + 2, top = 58, bottom = 96, ih = Math.max(60, H - top - bottom);
+    const perCol = Math.max(5, Math.min(Math.round(N.width / 32), Math.floor(ih / 11)));
+    const padX = W < 500 ? 20 : 44;
     net.cols = [];
     for (let c = 0; c < nCols; c++) {
-      const edge = c === 0 || c === nCols - 1, n = edge ? Math.max(4, Math.round(perCol * .6)) : perCol;
-      const x = padX + (W - 2 * padX) * c / (nCols - 1), span = (H - 2 * padY) * (edge ? .62 : 1), nodes = [];
-      for (let i = 0; i < n; i++) nodes.push({ x, y: H / 2 - span / 2 + span * i / (n - 1), glow: 0 });
+      const edge = c === 0 || c === nCols - 1, n = edge ? Math.max(4, Math.round(perCol * .55)) : perCol;
+      const x = padX + (W - 2 * padX) * c / (nCols - 1), span = ih * (edge ? .6 : 1), nodes = [];
+      for (let i = 0; i < n; i++) nodes.push({ x, y: top + ih / 2 - span / 2 + span * i / (n - 1), glow: 0 });
       net.cols.push(nodes);
     }
-    net.W = W; net.H = H; net.pulses = [];
-    netStats();
+    net.W = W; net.H = H; net.pulses = []; net.born = performance.now();
+    $("ns-params").textContent = N.params; $("ns-layers").textContent = N.layers;
+    $("ns-width").textContent = N.width; $("ns-ctx").textContent = N.ctx;
   }
-  function netDraw(dt) {
+  function netDraw(dt, now) {
     const { W, H, cols } = net;
     if (!W) return;
     cx.clearRect(0, 0, W, H);
+    const grow = reduce ? 1 : Math.min(1, (now - net.born) / 900), ge = 1 - Math.pow(2, -10 * grow);
+    // паутина: проявляется слева направо
+    const reach = cols.length * ge;
     for (let c = 0; c < cols.length - 1; c++) {
-      const a = cols[c], b = cols[c + 1], g = cx.createLinearGradient(a[0].x, 0, b[0].x, 0);
-      g.addColorStop(0, "rgba(79,140,255,.16)"); g.addColorStop(1, "rgba(167,139,250,.16)");
-      cx.strokeStyle = g; cx.lineWidth = .6; cx.beginPath();
-      for (const p of a) for (const q of b) { cx.moveTo(p.x, p.y); cx.lineTo(q.x, q.y); }
+      const a = Math.max(0, Math.min(1, reach - c));
+      if (!a) break;
+      cx.strokeStyle = `rgba(255,255,255,${.085 * a})`; cx.lineWidth = .6; cx.beginPath();
+      for (const p of cols[c]) for (const q of cols[c + 1]) { cx.moveTo(p.x, p.y); cx.lineTo(q.x, q.y); }
       cx.stroke();
     }
     if (!reduce) {
       const pick = (c) => Math.floor(Math.random() * cols[c].length);
-      let k = (net.live ? 0.09 : 0.018) * dt;
+      let k = (net.live ? 0.08 : 0.02) * dt;
       while (k > 0) { if (Math.random() < k) net.pulses.push({ c: 0, i: pick(0), j: pick(1), t: 0 }); k -= 1; }
       for (const s of net.pulses) {
-        s.t += dt / (net.live ? 260 : 520);
+        s.t += dt / (net.live ? 240 : 480);
         if (s.t >= 1) { cols[s.c + 1][s.j].glow = 1; s.c++; s.i = s.j; s.t = 0; if (s.c < cols.length - 1) s.j = pick(s.c + 1); }
       }
       net.pulses = net.pulses.filter((s) => s.c < cols.length - 1).slice(-900);
-      cx.globalCompositeOperation = "lighter";
+      cx.strokeStyle = "rgba(255,255,255,.9)"; cx.lineWidth = 1.4; cx.lineCap = "round"; cx.beginPath();
       for (const s of net.pulses) {
-        const p = cols[s.c][s.i], q = cols[s.c + 1][s.j], b = Math.max(0, s.t - .18);
-        cx.strokeStyle = `hsla(${215 + 50 * (s.c / cols.length)},100%,72%,.85)`; cx.lineWidth = 1.6;
-        cx.beginPath(); cx.moveTo(p.x + (q.x - p.x) * b, p.y + (q.y - p.y) * b);
-        cx.lineTo(p.x + (q.x - p.x) * s.t, p.y + (q.y - p.y) * s.t); cx.stroke();
+        const p = cols[s.c][s.i], q = cols[s.c + 1][s.j], b = Math.max(0, s.t - .2);
+        cx.moveTo(p.x + (q.x - p.x) * b, p.y + (q.y - p.y) * b); cx.lineTo(p.x + (q.x - p.x) * s.t, p.y + (q.y - p.y) * s.t);
       }
-      cx.globalCompositeOperation = "source-over";
+      cx.stroke();
     }
     for (let c = 0; c < cols.length; c++) {
-      const hue = 215 + 50 * (c / cols.length);
+      const a = Math.max(0, Math.min(1, reach - c + 1));
       for (const n of cols[c]) {
-        n.glow = Math.max(0, n.glow - dt / 600);
+        n.glow = Math.max(0, n.glow - dt / 650);
         if (n.glow > .05) {
-          const gr = cx.createRadialGradient(n.x, n.y, 0, n.x, n.y, 14);
-          gr.addColorStop(0, `hsla(${hue},100%,75%,${.55 * n.glow})`); gr.addColorStop(1, "hsla(0,0%,0%,0)");
-          cx.fillStyle = gr; cx.beginPath(); cx.arc(n.x, n.y, 14, 0, 7); cx.fill();
+          const gr = cx.createRadialGradient(n.x, n.y, 0, n.x, n.y, 12);
+          gr.addColorStop(0, `rgba(255,255,255,${.5 * n.glow})`); gr.addColorStop(1, "rgba(255,255,255,0)");
+          cx.fillStyle = gr; cx.beginPath(); cx.arc(n.x, n.y, 12, 0, 7); cx.fill();
         }
-        cx.fillStyle = `hsl(${hue},90%,${62 + 25 * n.glow}%)`;
-        cx.beginPath(); cx.arc(n.x, n.y, 2.6 + 2.4 * n.glow, 0, 7); cx.fill();
+        cx.fillStyle = `rgba(255,255,255,${a * (.55 + .45 * n.glow)})`;
+        cx.beginPath(); cx.arc(n.x, n.y, 2 + 2 * n.glow, 0, 7); cx.fill();
       }
     }
   }
   let netLast = performance.now();
   function netLoop(now) {
-    const dt = Math.min(64, now - netLast); netLast = now;
+    const dt = Math.min(48, now - netLast); netLast = now;
     requestAnimationFrame(netLoop);
-    if (!document.hidden) { try { netDraw(dt); } catch (e) { net.pulses = []; } }
+    if (!document.hidden) { try { netDraw(dt, now); } catch (e) { net.pulses = []; } }
   }
   function netSet(ver) {
     net.ver = ver;
     $("net-v6").classList.toggle("on", ver === "v6"); $("net-v7").classList.toggle("on", ver === "v7");
-    netLayout(); if (reduce) netDraw(0);
+    $("knob").style.transform = ver === "v7" ? "translateX(46px)" : "none";
+    netLayout(); model(); if (reduce) netDraw(0, performance.now());
   }
   $("net-v6").addEventListener("click", () => { net.chosen = true; netSet("v6"); });
   $("net-v7").addEventListener("click", () => { net.chosen = true; netSet("v7"); });
-  addEventListener("resize", () => { netLayout(); if (reduce) netDraw(0); });
-  if (key) { netSet("v6"); if (!reduce) requestAnimationFrame(netLoop); }
+  addEventListener("resize", () => { netLayout(); if (reduce) netDraw(0, performance.now()); });
+
+  $("refresh").addEventListener("click", load);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
-  load();
+  if (key) { netSet("v6"); requestAnimationFrame(netLoop); load(); }
 }
 </script>
 </body>
