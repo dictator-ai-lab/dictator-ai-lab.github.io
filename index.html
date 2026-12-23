@@ -38,6 +38,19 @@ h2{font-size:18px;margin:6px 0 10px}
 .bar .tr{background:#232a37;border-radius:5px}
 .note{color:#8b93a5;font-size:13px}
 .err{background:#3a1d22;color:#ffb3b3;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+.net{background:radial-gradient(90% 120% at 50% 0%,#18213a 0%,#121726 55%,#0f1218 100%);border-radius:18px;margin-bottom:22px;overflow:hidden}
+.net-head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;padding:14px 16px 0}
+.net-head b{display:block;font-size:17px}
+.seg{margin-left:auto;display:flex;background:rgba(255,255,255,.05);border-radius:12px;padding:3px}
+.seg button{height:34px;border:0;background:transparent;color:#8b93a5;border-radius:9px;padding:0 12px;font:600 13px -apple-system,Arial;cursor:pointer}
+.seg button.on{background:#2a3555;color:#f2f4f8}
+#net-cv{display:block;width:100%;height:250px}
+@media(min-width:700px){#net-cv{height:340px}}
+.net-legend{display:flex;justify-content:space-between;gap:8px;padding:0 16px;color:#8b93a5;font-size:11.5px;margin-top:-4px}
+.net-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;padding:12px 16px 16px}
+.net-stats div{background:rgba(255,255,255,.04);border-radius:12px;padding:9px 11px}
+.net-stats b{display:block;font-size:19px;font-variant-numeric:tabular-nums;color:#b4c6ff}
+.net-stats span{color:#8b93a5;font-size:12px}
 #lock{display:none;text-align:center;margin-top:30vh;color:#8b93a5}
 </style>
 </head>
@@ -73,6 +86,23 @@ h2{font-size:18px;margin:6px 0 10px}
     <div class="tile"><div class="n" id="mbpc">—</div><div class="l" id="mbpcl">BPC языковой модели (у 0.4 было 1,573)</div></div>
   </div>
   <p class="note" id="mupd" style="margin:-12px 0 22px">Данные Mac обновляются каждые 15 минут.</p>
+  <h2>Мозг ИИ</h2>
+  <div class="net">
+    <div class="net-head">
+      <div><b id="net-title">DICTATOR AI 0.6</b><div class="sub" id="net-sub">—</div></div>
+      <div class="seg" role="group" aria-label="Версия модели"><button id="net-v6" class="on">0.6</button><button id="net-v7">0.7</button></div>
+    </div>
+    <canvas id="net-cv" role="img" aria-label="Схема нейросети: колонки — слои, линии — связи между ними"></canvas>
+    <div class="net-legend"><span>← слова на входе</span><span id="net-mid">слои</span><span>следующее слово →</span></div>
+    <div class="net-stats">
+      <div><b id="ns-params">—</b><span>параметров</span></div>
+      <div><b id="ns-layers">—</b><span>слоёв</span></div>
+      <div><b id="ns-width">—</b><span>чисел в слое</span></div>
+      <div><b id="ns-ctx">—</b><span>токенов видит сразу</span></div>
+      <div><b id="ns-speed">—</b><span id="ns-speed-l">токенов/с учит</span></div>
+      <div><b id="ns-flops">—</b><span id="ns-flops-l">TFLOPS</span></div>
+    </div>
+  </div>
   <div class="bars" id="trend"><p class="note">История по дням появится после второго видео.</p></div>
 </main>
 <script>
@@ -151,6 +181,8 @@ h2{font-size:18px;margin:6px 0 10px}
       }
       if (m.ssd != null) $("mtemp2").textContent = `${Math.round(m.ssd)}° · ${Math.round(m.battery)}°`;
       const L = m.lm || {};
+      net.live = !!L.running && (L.name || "").includes("0.6"); net.speed = L.tok_s || null;
+      if (!net.chosen && (L.name || "").includes("0.7")) netSet("v7"); else netStats();
       if (L.total) {
         const done = L.step >= L.total;
         $("mlm").textContent = done ? "готово" : Math.floor(100 * L.step / L.total) + "%";
@@ -169,6 +201,102 @@ h2{font-size:18px;margin:6px 0 10px}
     $("refresh").disabled = false; $("refresh").textContent = "Обновить";
   }
   $("refresh").addEventListener("click", load);
+
+  // ---------- живая схема нейросети ----------
+  const f1 = (n, d = 0) => Number(n ?? 0).toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const NETS = {
+    v6: { title: "DICTATOR AI 0.6", params: 16.9, layers: 6, width: 384, ctx: 512, where: "учится на MacBook" },
+    v7: { title: "DICTATOR AI 0.7", params: 97.5, layers: 12, width: 768, ctx: 1024, where: "готовится: 2 видеокарты NVIDIA T4" },
+  };
+  const net = { ver: "v6", live: false, speed: null, pulses: [], cols: [], chosen: false };
+  const cv = $("net-cv"), cx = cv.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function netStats() {
+    const N = NETS[net.ver];
+    $("net-title").textContent = N.title;
+    $("net-sub").textContent = `${f1(N.params, 1)} млн параметров · ${N.where}`;
+    $("net-mid").textContent = `${N.layers} слоёв трансформера`;
+    $("ns-params").textContent = f1(N.params, 1) + " млн";
+    $("ns-layers").textContent = N.layers; $("ns-width").textContent = N.width; $("ns-ctx").textContent = f1(N.ctx);
+    if (net.ver === "v7") { $("ns-flops").textContent = "~130"; $("ns-flops-l").textContent = "TFLOPS у 2 × T4 (предел)";
+                            $("ns-speed").textContent = "—"; $("ns-speed-l").textContent = "скорость — после запуска"; }
+    else { $("ns-flops").textContent = "2,86"; $("ns-flops-l").textContent = "TFLOPS у MacBook (предел)";
+           $("ns-speed").textContent = net.live && net.speed ? f1(net.speed) : "—";
+           $("ns-speed-l").textContent = net.live ? "токенов/с учит сейчас" : "сейчас не учится"; }
+  }
+  function netLayout() {
+    const N = NETS[net.ver], dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const nCols = N.layers + 2, perCol = Math.max(5, Math.min(Math.round(N.width / 32), Math.floor((H - 40) / 15)));
+    const padX = W < 500 ? 16 : 40, padY = 22;
+    net.cols = [];
+    for (let c = 0; c < nCols; c++) {
+      const edge = c === 0 || c === nCols - 1, n = edge ? Math.max(4, Math.round(perCol * .6)) : perCol;
+      const x = padX + (W - 2 * padX) * c / (nCols - 1), span = (H - 2 * padY) * (edge ? .62 : 1), nodes = [];
+      for (let i = 0; i < n; i++) nodes.push({ x, y: H / 2 - span / 2 + span * i / (n - 1), glow: 0 });
+      net.cols.push(nodes);
+    }
+    net.W = W; net.H = H; net.pulses = [];
+    netStats();
+  }
+  function netDraw(dt) {
+    const { W, H, cols } = net;
+    if (!W) return;
+    cx.clearRect(0, 0, W, H);
+    for (let c = 0; c < cols.length - 1; c++) {
+      const a = cols[c], b = cols[c + 1], g = cx.createLinearGradient(a[0].x, 0, b[0].x, 0);
+      g.addColorStop(0, "rgba(79,140,255,.16)"); g.addColorStop(1, "rgba(167,139,250,.16)");
+      cx.strokeStyle = g; cx.lineWidth = .6; cx.beginPath();
+      for (const p of a) for (const q of b) { cx.moveTo(p.x, p.y); cx.lineTo(q.x, q.y); }
+      cx.stroke();
+    }
+    if (!reduce) {
+      const pick = (c) => Math.floor(Math.random() * cols[c].length);
+      let k = (net.live ? 0.09 : 0.018) * dt;
+      while (k > 0) { if (Math.random() < k) net.pulses.push({ c: 0, i: pick(0), j: pick(1), t: 0 }); k -= 1; }
+      for (const s of net.pulses) {
+        s.t += dt / (net.live ? 260 : 520);
+        if (s.t >= 1) { cols[s.c + 1][s.j].glow = 1; s.c++; s.i = s.j; s.t = 0; if (s.c < cols.length - 1) s.j = pick(s.c + 1); }
+      }
+      net.pulses = net.pulses.filter((s) => s.c < cols.length - 1).slice(-900);
+      cx.globalCompositeOperation = "lighter";
+      for (const s of net.pulses) {
+        const p = cols[s.c][s.i], q = cols[s.c + 1][s.j], b = Math.max(0, s.t - .18);
+        cx.strokeStyle = `hsla(${215 + 50 * (s.c / cols.length)},100%,72%,.85)`; cx.lineWidth = 1.6;
+        cx.beginPath(); cx.moveTo(p.x + (q.x - p.x) * b, p.y + (q.y - p.y) * b);
+        cx.lineTo(p.x + (q.x - p.x) * s.t, p.y + (q.y - p.y) * s.t); cx.stroke();
+      }
+      cx.globalCompositeOperation = "source-over";
+    }
+    for (let c = 0; c < cols.length; c++) {
+      const hue = 215 + 50 * (c / cols.length);
+      for (const n of cols[c]) {
+        n.glow = Math.max(0, n.glow - dt / 600);
+        if (n.glow > .05) {
+          const gr = cx.createRadialGradient(n.x, n.y, 0, n.x, n.y, 14);
+          gr.addColorStop(0, `hsla(${hue},100%,75%,${.55 * n.glow})`); gr.addColorStop(1, "hsla(0,0%,0%,0)");
+          cx.fillStyle = gr; cx.beginPath(); cx.arc(n.x, n.y, 14, 0, 7); cx.fill();
+        }
+        cx.fillStyle = `hsl(${hue},90%,${62 + 25 * n.glow}%)`;
+        cx.beginPath(); cx.arc(n.x, n.y, 2.6 + 2.4 * n.glow, 0, 7); cx.fill();
+      }
+    }
+  }
+  let netLast = performance.now();
+  function netLoop(now) {
+    const dt = Math.min(64, now - netLast); netLast = now;
+    requestAnimationFrame(netLoop);
+    if (!document.hidden) { try { netDraw(dt); } catch (e) { net.pulses = []; } }
+  }
+  function netSet(ver) {
+    net.ver = ver;
+    $("net-v6").classList.toggle("on", ver === "v6"); $("net-v7").classList.toggle("on", ver === "v7");
+    netLayout(); if (reduce) netDraw(0);
+  }
+  $("net-v6").addEventListener("click", () => { net.chosen = true; netSet("v6"); });
+  $("net-v7").addEventListener("click", () => { net.chosen = true; netSet("v7"); });
+  addEventListener("resize", () => { netLayout(); if (reduce) netDraw(0); });
+  if (key) { netSet("v6"); if (!reduce) requestAnimationFrame(netLoop); }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
   load();
 }
