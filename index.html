@@ -322,7 +322,7 @@ h2{display:flex;align-items:center;gap:8px;font:600 13px/1 var(--sans);color:var
       if (isV7 && net.ver !== "v7") { netSet("v7"); return; }
     }
     if (net.ver === "q1" && !isQ) {                // Q1 ещё не учится
-      setState("скачана", false); $("big").innerHTML = "Q1"; $("lm-left").textContent = "«Грифон» · на основе Qwen2.5";
+      setState("скачана", false); $("big").innerHTML = "Q1"; $("lm-left").textContent = "Basilisk · на основе Qwen2.5";
       $("lm-bpc").textContent = "—"; $("m-speed").hidden = true; $("lm-track").style.width = "0"; return;
     }
     if (net.ver === "v6" && isQ) {                 // 0.6 закончена: итог
