@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="DICTATOR AI">
+<meta name="apple-mobile-web-app-title" content="BESTIARY">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
-<title>DICTATOR AI</title>
+<title>BESTIARY</title>
 <style>
 :root{
   --bg:#000;--s1:#0b0b0b;--s2:#141414;--hair:rgba(255,255,255,.09);--hair2:rgba(255,255,255,.16);
@@ -147,7 +147,7 @@ h2{display:flex;align-items:center;gap:8px;font:600 13px/1 var(--sans);color:var
 <main class="wrap" id="app" hidden>
   <div class="top">
     <img src="icon.png" alt="">
-    <b>DICTATOR AI</b>
+    <b>BESTIARY</b>
     <span class="upd" id="upd"></span>
     <button class="icbtn" id="refresh" aria-label="Обновить"><svg class="i"><use href="#i-refresh"/></svg></button>
   </div>
@@ -322,7 +322,7 @@ h2{display:flex;align-items:center;gap:8px;font:600 13px/1 var(--sans);color:var
       if (isV7 && net.ver !== "v7") { netSet("v7"); return; }
     }
     if (net.ver === "q1" && !isQ) {                // Q1 ещё не учится
-      setState("скачана", false); $("big").innerHTML = "Q1"; $("lm-left").textContent = "на основе Qwen2.5";
+      setState("скачана", false); $("big").innerHTML = "Q1"; $("lm-left").textContent = "«Грифон» · на основе Qwen2.5";
       $("lm-bpc").textContent = "—"; $("m-speed").hidden = true; $("lm-track").style.width = "0"; return;
     }
     if (net.ver === "v6" && isQ) {                 // 0.6 закончена: итог
